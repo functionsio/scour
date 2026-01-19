@@ -3,8 +3,8 @@ package scour
 import (
 	"net/url"
 
-	"code.google.com/p/go.net/html"
-	"github.com/puerkitobio/goquery"
+	"golang.org/x/net/html"
+	"github.com/PuerkitoBio/goquery"
 )
 
 // Link is used for holding link data
@@ -19,10 +19,21 @@ func (l *Link) Method() string {
 }
 
 // Create the new path for Link
-// TODO: Flesh this out
 func (l *Link) Url() string {
-	l.url.Path = l.node.Attr[0].Val
-	return l.url.String()
+	var href string
+	for _, attr := range l.node.Attr {
+		if attr.Key == "href" {
+			href = attr.Val
+			break
+		}
+	}
+
+	relative, err := url.Parse(href)
+	if err != nil {
+		return ""
+	}
+
+	return l.url.ResolveReference(relative).String()
 }
 
 // Selection embeds goquery's Selection object
