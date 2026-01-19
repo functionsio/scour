@@ -4,7 +4,7 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/puerkitobio/goquery"
+	"github.com/PuerkitoBio/goquery"
 )
 
 // The Crawler type wraps goquery's
@@ -14,9 +14,12 @@ type Crawler struct {
 }
 
 // Create the new crawler type from the Response
-func NewCrawler(resp *http.Response) *Crawler {
-	doc, _ := goquery.NewDocumentFromResponse(resp)
-	return &Crawler{doc}
+func NewCrawler(resp *http.Response) (*Crawler, error) {
+	doc, err := goquery.NewDocumentFromResponse(resp)
+	if err != nil {
+		return nil, err
+	}
+	return &Crawler{doc}, nil
 }
 
 // Look for specific anchor tag within document

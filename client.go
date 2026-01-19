@@ -16,7 +16,7 @@ type Client struct {
 // Create a new Client with and embedded
 // http.Client type
 func NewClient() *Client {
-	return &Client{&http.Client{}, &http.Request{}, &http.Response{}}
+	return &Client{Client: &http.Client{}}
 }
 
 // Request is used to initiate a client request
@@ -32,7 +32,10 @@ func (c *Client) Request(method string, url string) (ret *Crawler, err error) {
 		return nil, err
 	}
 
-	crawler := NewCrawler(c.resp)
+	crawler, err := NewCrawler(c.resp)
+	if err != nil {
+		return nil, err
+	}
 
 	return crawler, nil
 }
